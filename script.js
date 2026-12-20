@@ -111,7 +111,7 @@ function toast(msg) {
   var t = document.getElementById('toast'); if (!t) { t = el('div', 'toast'); t.id = 'toast'; document.body.appendChild(t); }
   t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 3500); say(msg);
 }
-function fullMsg(base) { return 'This box is full: it holds ' + capLimit(base) + ' pieces at this size. Make it bigger with Resize, or move a piece out.'; }
+function fullMsg(base) { return 'This box is full: it holds ' + capLimit(base) + ' pieces at this size. Make it bigger with Modify, or move a piece out.'; }
 (function () { var bases = ['cover']; for (var n = 1; n <= MAX_PANELS; n++) { bases.push('p' + n); for (var k = 1; k <= 6; k++) bases.push('p' + n + 'c' + k); }
   bases.forEach(function (b) { for (var i = 2; i <= CAP_N; i++) SLOTS[b + 'Cap' + i] = {accept:'text', hint:'Words'}; }); })();
 var NEST_ON = true;
@@ -534,9 +534,9 @@ function cardBox(n, k) {
   addCaps(cb, key); chips(cb, 'figure', key);
   cb.style.setProperty('--cw', cardW(key)); if (padOf(key) !== null) cb.style.setProperty('--pad', padOf(key) + 'px');
   if (padShow === key) cb.classList.add('show-pad');
-  var rb = el('button', 'size-btn'); rb.dataset.cardSize = key; rb.title = 'Resize card';
+  var rb = el('button', 'size-btn'); rb.dataset.cardSize = key; rb.title = 'Modify card';
   rb.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 10v4h-4M2 2l5 5M14 14l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  rb.setAttribute('aria-label', 'Resize card ' + k + ' of panel ' + n + '. Now ' + widthLabel(cardW(key)) + ' of the panel.');
+  rb.setAttribute('aria-label', 'Modify card ' + k + ' of panel ' + n + '. Now ' + widthLabel(cardW(key)) + ' of the panel.');
   cb.appendChild(rb);
   return cb;
 }
@@ -564,9 +564,9 @@ function artBox(imgId, capId, extraCls, tag, n) {
     box.dataset.panel = n;
     var sb = el('button', 'size-btn'); sb.dataset.sizeOpen = n;
     sb.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 10v4h-4M2 2l5 5M14 14l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-    sb.appendChild(el('span', '', 'Resize'));
-    sb.setAttribute('aria-label', 'Resize panel ' + n + '. Now ' + widthLabel(sz.c) + ' wide and ' + hLabel(sz.r) + ' tall.');
-    sb.title = 'Resize panel';
+    sb.appendChild(el('span', '', 'Modify'));
+    sb.setAttribute('aria-label', 'Modify panel ' + n + '. Now ' + widthLabel(sz.c) + ' wide and ' + hLabel(sz.r) + ' tall.');
+    sb.title = 'Modify panel';
     box.appendChild(sb);
     var px = el('button', 'panel-x', '\u2715'); px.dataset.removePanel = n; px.title = 'Remove panel'; px.setAttribute('aria-label', 'Remove panel ' + n);
     box.appendChild(px);
@@ -625,9 +625,9 @@ function renderComic() {
   chips(grid, 'wrap', 'row', true); chips(comic, 'wrap', 'container', true);
   ['header', 'section', 'footer'].forEach(function (k) {
     var bx = comic.querySelector('[data-key="' + k + '"]'); if (!bx) return;
-    var rb = el('button', 'size-btn'); rb.dataset.areaSize = k; rb.title = 'Resize ' + AREA_NAME[k].toLowerCase();
+    var rb = el('button', 'size-btn'); rb.dataset.areaSize = k; rb.title = 'Modify ' + AREA_NAME[k].toLowerCase();
     rb.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 10v4h-4M2 2l5 5M14 14l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-    rb.appendChild(el('span', '', 'Resize')); rb.setAttribute('aria-label', 'Resize ' + AREA_NAME[k].toLowerCase()); bx.appendChild(rb);
+    rb.appendChild(el('span', '', 'Modify')); rb.setAttribute('aria-label', 'Modify ' + AREA_NAME[k].toLowerCase()); bx.appendChild(rb);
     if (areaH[k]) { if (k === 'header' || k === 'footer') { bx.style.minHeight = areaH[k] + 'px'; bx.style.height = ''; } else { bx.style.height = areaH[k] + 'px'; bx.style.minHeight = '0'; } }   /* the title area and footer grow if what is inside needs more room */
     if (k === 'header') bx.classList.toggle('compact', !!areaH.header && areaH.header < 200);
     if (padOf(k) !== null) { bx.style.setProperty('--pad', padOf(k) + 'px'); if (k !== 'section') bx.style.padding = padOf(k) + 'px'; }
@@ -1561,7 +1561,7 @@ document.addEventListener('click', function (e) {
     else if (act === 'bg') {
       var area = areaOfSlot(pkey); bgs[area] = bgs[area] || {}; bgs[area].img = pid; bgs[area].fit = 'cover';
       delete placed[pkey]; delete picFit[pkey]; delete picPos[pkey]; picFocus = null; selected = null; panKey = null;
-      render(); say('That picture is now the background of this box. To change it, use the box\u2019s Resize.'); return;
+      render(); say('That picture is now the background of this box. To change it, use the box\u2019s Modify.'); return;
     }
     picFocus = pkey; selected = null; render();
     var again2 = document.querySelector('[data-pbar="' + pkey + '"] [data-pact="' + (act === 'pan' ? 'done' : act === 'done' ? 'pan' : act) + '"]'); if (again2) again2.focus();
@@ -1836,7 +1836,7 @@ function setCards(n, k) {
   render(); say(k === 1 ? 'Panel ' + n + ' is one box again.' : 'Panel ' + n + ' now holds ' + k + ' cards.');
   return true;
 }
-/* picture fit + background for the panel or card in the Resize box */
+/* picture fit + background for the panel or card in the Modify box */
 function boxKey() { return sizeArea || sizeCard || ('p' + sizeN); }
 function artKeyOf(key) { return key === 'section' ? 'cover' : key; }
 function fillPad() {
@@ -1977,7 +1977,7 @@ function fillSize() {
     [1, 2, 3].forEach(function (u) { var b = el('button', 'choice', SHARE_NAME[u]); b.dataset.ch = u; b.setAttribute('aria-pressed', u === share); b.disabled = ro.count === 1; co.appendChild(b); });
     crow.appendChild(co); hc.appendChild(crow);
     var others = ro.row.filter(function (k) { return k !== sizeCard; }).map(function (k) { return 'card ' + k.split('c')[1]; });
-    var msg = ro.count === 1 ? 'This is the only row of cards, so it already fills the whole panel. To make it taller, close this box and use the panel\u2019s Resize.'
+    var msg = ro.count === 1 ? 'This is the only row of cards, so it already fills the whole panel. To make it taller, close this box and use the panel\u2019s Modify.'
       : 'Card ' + cm2[2] + ' is in row ' + (ro.i + 1) + ' of ' + ro.count + '. ' + (others.length ? 'Cards side by side share a row, so ' + others.join(' and ') + ' will change too. ' : '') + 'Taller rows get more of the panel\u2019s height.';
     hc.appendChild(el('p', 'help', msg));
     return;
@@ -2494,7 +2494,7 @@ function fillPrintSheet() {
   if (cpl) head.appendChild(el('p', 'ps-cp', cpl));
   head.appendChild(el('h1', '', (PLANNER ? 'Website plan: ' : 'Web comic: ') + titleText()));
   head.appendChild(el('p', '', (GENERAL_SHARE && !studentName.trim() ? '' : who + ' \u2014 ') + d.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'}))); ph.appendChild(head);
-  if (UX_ON) { ps.appendChild(el('h2', '', 'My reflections and user flow')); ps.appendChild(el('pre', '', uxText())); }
+  if (UX_ON) { ps.appendChild(el('h2', '', 'My reflections and user testing')); ps.appendChild(el('pre', '', uxText())); }
   if (PLANNER && (resultSummary().done || (ux.code && ux.code.step > 0))) { ps.appendChild(el('h2', '', 'Code mode results')); ps.appendChild(el('pre', '', resultLines())); }
   var p = codeStyle === 'pseudo';
   ps.appendChild(el('h2', '', p ? 'Page steps' : 'index.html')); ps.appendChild(el('pre', '', plainOf(codeSrc.html)));
@@ -2505,7 +2505,7 @@ document.getElementById('makePdf').addEventListener('click', function () {
   var cpv = document.getElementById('checkpoint').value;   /* optional in the blank copies */
   if (!GENERAL_SHARE && !cpv) { toast('Pick which checkpoint this is first.'); document.getElementById('checkpoint').focus(); return; }
   var undoPrint = [];
-  if (/User flow/.test(cpv)) {
+  if (/User (flow|testing)/.test(cpv)) {
     var pm = ux.mode; if (pm !== 'flow') { setMode('flow'); undoPrint.push(function () { setMode(pm); }); }
     document.body.classList.add('print-flow'); undoPrint.push(function () { document.body.classList.remove('print-flow'); });
   }
@@ -2991,7 +2991,7 @@ function renderCodeSteps() {
   var bar = el('div', 'cs-bar'); var fill = el('span'); fill.style.width = Math.round(Math.min(i, N) / N * 100) + '%'; bar.appendChild(fill); head.appendChild(bar);
   head.appendChild(el('p', 'cs-count', i >= N ? 'All ' + N + ' steps done' : 'Step ' + (i + 1) + ' of ' + N));
   var smr = resultSummary(); if (smr.done) head.appendChild(el('p', 'cs-score', 'Right on the first try: ' + smr.first + ' of ' + smr.done));
-  if (i < N && (i > 0 || smr.done)) { var sp = el('button', 'btn quiet cs-share-now', GENERAL_SHARE ? 'Share my progress' : 'Share my progress with my teacher'); sp.dataset.csShare = '1'; head.appendChild(sp); }
+  { var sp = el('button', 'btn send cs-share-now', GENERAL_SHARE ? 'Submit my progress' : 'Submit my progress to my teacher'); sp.dataset.csShare = '1'; head.appendChild(sp); }
   if (i < N && (i > 0 || smr.done)) { var rr0 = el('button', 'cs-reset-results', GENERAL_SHARE ? 'Reset results' : 'Teacher: reset results'); rr0.dataset.csResetResults = '1'; head.appendChild(rr0); }
   P.appendChild(head);
   if (i >= N) {
@@ -3339,7 +3339,7 @@ if (window.ResizeObserver) new ResizeObserver(function () { if (ux.mode === 'flo
 function ta(id, val, rows) { var t = el('textarea'); t.id = id; t.rows = rows || 2; t.value = val || ''; return t; }
 function renderReflectPanel() {
   var P = document.getElementById('reflectPanel'); P.innerHTML = '';
-  var intro = el('div', 'ux-card'); intro.appendChild(el('h2', '', 'Think before you map')); intro.appendChild(el('p', '', 'Answer these about your page. Then use User flow to show how a visitor moves through it.')); P.appendChild(intro);
+  var intro = el('div', 'ux-card'); intro.appendChild(el('h2', '', 'Think before you map')); intro.appendChild(el('p', '', 'Answer these about your page. Then use User testing to show how a visitor moves through it.')); P.appendChild(intro);
   var c1 = el('div', 'ux-card'); c1.appendChild(el('h2', '', 'About your visitors'));
   ABOUT_QS.forEach(function (q) {
     var w = el('div', 'ux-q'), lab = el('label', '', q[1]); lab.htmlFor = 'ab-' + q[0];
@@ -3372,7 +3372,7 @@ function renderReflectPanel() {
     w.appendChild(wc); c2.appendChild(w);
   });
   P.appendChild(c2);
-  var nx = el('button', 'btn send', 'Next: map the user flow'); nx.dataset.goMode = 'flow'; P.appendChild(nx);
+  var nx = el('button', 'btn send', 'Next: user testing'); nx.dataset.goMode = 'flow'; P.appendChild(nx); P.appendChild(submitBtn('Checkpoint 1: Reflect'));
 }
 function renderFlowPanel() {
   var P = document.getElementById('flowPanel'); P.innerHTML = '';
@@ -3411,7 +3411,19 @@ function renderFlowPanel() {
     P.appendChild(end);
     var cl = el('button', 'btn quiet', 'Clear all arrows'); cl.id = 'clearFlow'; P.appendChild(cl);
   }
+  P.appendChild(submitBtn('Checkpoint 3: User testing'));
 }
+function submitBtn(cp) {
+  var b = el('button', 'btn send ux-submit', GENERAL_SHARE ? 'Submit my progress' : 'Submit my progress to my teacher');
+  b.dataset.uxSubmit = cp; b.style.marginTop = '12px'; return b;
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-ux-submit]'); if (!t) return;
+  var cps = document.getElementById('checkpoint');
+  if (cps) { cps.value = t.dataset.uxSubmit; try { localStorage.setItem(KEY + '-checkpoint', cps.value); } catch (er) {} }
+  document.getElementById('sendBtn').click();
+  say('Submit box open. ' + t.dataset.uxSubmit + ' is picked.' + (GENERAL_SHARE ? '' : ' Type your name, then make your PDF.'));
+});
 function setMode(m) {
   if (!UX_ON) m = 'build';
   if (m !== 'build' && app.classList.contains('show-code')) document.getElementById('codeBtn').click();
@@ -3426,7 +3438,7 @@ function setMode(m) {
   if (m === 'reflect') renderReflectPanel();
   if (m === 'flow') renderFlowPanel();
   renderComic(); uxSave();
-  say(m === 'code' ? 'Code mode. Copy your code into CodeHS one piece at a time.' : m === 'build' ? 'Build mode.' : m === 'reflect' ? 'Reflect mode. Building is paused.' : 'User flow mode. Tap parts of your page to draw arrows.');
+  say(m === 'code' ? 'Code mode. Copy your code into CodeHS one piece at a time.' : m === 'build' ? 'Build mode.' : m === 'reflect' ? 'Reflect mode. Building is paused.' : 'User testing mode. Tap parts of your page to draw arrows.');
 }
 document.getElementById('modeSwitch').addEventListener('click', function (e) { var b = e.target.closest('.mode'); if (b) setMode(b.dataset.mode); });
 document.querySelector('.side').addEventListener('input', function (e) {
@@ -3556,7 +3568,7 @@ document.getElementById('file').addEventListener('change', function () {
         var newId = 'add-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
         extra.push({id:newId, alt:'My drawing ' + (extra.length + 1), src:keepClear ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85), file:name + (keepClear ? '.png' : '.jpg')});
         if (pendingBg && Date.now() - pendingAt > 120000) pendingBg = null;   /* a cancelled upload from long ago does not count */
-        if (pendingBg) { bgs[pendingBg] = bgs[pendingBg] || {}; bgs[pendingBg].img = newId; bgs[pendingBg].fit = 'cover'; toast('Background picture added. Change it any time in Resize.'); pendingBg = null; }
+        if (pendingBg) { bgs[pendingBg] = bgs[pendingBg] || {}; bgs[pendingBg].img = newId; bgs[pendingBg].fit = 'cover'; toast('Background picture added. Change it any time in Modify.'); pendingBg = null; }
         showTab('draw'); render(); say('Drawing added.');
       };
       im.onerror = function () { say('That file is not a picture. Try a JPG or PNG.'); };
@@ -3619,3 +3631,15 @@ lastSnap = undoState(); updateUndoBtns();
 allPieces().forEach(function (p) { if (p.type === 'img' && !p.ph) { var im = new Image(); im.onload = function () { imgRatio[p.id] = im.naturalWidth / im.naturalHeight || 1.33; fitMedia(); }; im.src = p.src; } });
 window.__plannerReady = true;
 (function () { var b = document.getElementById('bootMsg'); if (b && !b.dataset.err) b.style.display = 'none'; })();
+
+/* renames of static page text: Modify, User testing */
+(function () {
+  var fb = document.querySelector('.mode[data-mode="flow"]'); if (fb) fb.textContent = 'User testing';
+  document.querySelectorAll('#checkpoint option').forEach(function (op) { if (/User flow/.test(op.textContent)) { op.textContent = op.textContent.replace('User flow', 'User testing'); op.value = op.textContent; } });
+  try { var sv = localStorage.getItem(KEY + '-checkpoint'); if (sv && /User flow/.test(sv)) localStorage.setItem(KEY + '-checkpoint', sv.replace('User flow', 'User testing')); } catch (e) {}
+  [document.getElementById('sendModal'), document.querySelector('.side')].forEach(function (root) {
+    if (!root) return; var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (t) { if (/User flow|Resize/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/User flow/g, 'User testing').replace(/\bResize\b/g, 'Modify'); });
+  });
+})();
